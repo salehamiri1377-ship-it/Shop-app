@@ -1,0 +1,394 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:shamsi_date/shamsi_date.dart';
+import 'main.dart';
+
+String norm(String s) {
+  for (var i = 0; i < 10; i++) {
+    s = s.replaceAll('۰۱۲۳۴۵۶۷۸۹'[i], '$i').replaceAll('٠١٢٣٤٥٦٧٨٩'[i], '$i');
+  }
+  return s.replaceAll('ي', 'ی').replaceAll('ك', 'ک').trim();
+}
+
+double number(String s) => double.tryParse(norm(s).replaceAll(RegExp('[,٬]'), '').replaceAll('٫', '.')) ?? 0;
+
+String money(num v) => v.round().toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ',');
+
+num unitPrice(Map line, Map inv) {
+  if (line['manual'] == true) return line['base'] as num;
+  var v = (line['base'] as num) * (100 + number('${inv['percent']}')) / 100;
+  if (inv['round'] == true) v = ((v - 0.001) / 500).ceil() * 500;
+  return v.round();
+}
+
+num lineTotal(Map line, Map inv) => unitPrice(line, inv) * number('${line['qty']}') - number('${line['discount']}');
+
+num total(Map inv) => (inv['lines'] as List).fold<num>(0, (s, l) => s + lineTotal(l as Map, inv));
+
+void say(BuildContext c, String t) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(t)));
+
+Widget input(Map m, String key, String label, VoidCallback changed, {int lines = 1}) => Padding(
+    padding: const EdgeInsets.all(4),
+    child: TextFormField(
+        initialValue: '${m[key] ?? ''}',
+        maxLines: lines,
+        decoration: InputDecoration(labelText: label),
+        onChanged: (v) {
+          m[key] = v;
+          changed();
+        }));
+
+class Invoices extends StatefulWidget {
+  const Invoices({super.key});
+  @override
+  State<Invoices> createState() => _InvoicesState();
+}
+
+class _InvoicesState extends State<Invoices> {
+  List<Map<String, Object?>> rows = [];
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  Future<void> load() async {
+    final r = await db.query('invoices', orderBy: 'id DESC');
+    if (mounted) setState(() => rows = r);
+  }
+
+  Future<void> go(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    load();
+  }
+
+  Future<void> create() async {
+    final data = {'percent': '0', 'round': true, 'lines': []};
+    final id = await db.insert('invoices', {'data': jsonEncode(data)});
+    await go(Editor(id, data));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('پیش‌فاکتورها'), actions: [
+          IconButton(tooltip: 'لیست قیمت', icon: const Icon(Icons.list_alt), onPressed: () => go(const Prices())),
+          IconButton(tooltip: 'تنظیمات', icon: const Icon(Icons.settings), onPressed: () => go(const Settings())),
+        ]),
+        floatingActionButton: FloatingActionButton.extended(
+            onPressed: create, icon: const Icon(Icons.add), label: const Text('پیش‌فاکتور جدید')),
+        body: ListView(children: [
+          for (final r in rows)
+            Builder(builder: (_) {
+              final d = jsonDecode(r['data'] as String) as Map<String, dynamic>;
+              return ListTile(
+                  title: Text('شماره ${r['id']}  ${d['buyer'] ?? ''}'),
+                  subtitle: Text('${money(total(d))} ریال'),
+                  onTap: () => go(Editor(r['id'] as int, d)));
+            })
+        ]),
+      );
+}
+
+class Prices extends StatefulWidget {
+  const Prices({super.key});
+  @override
+  State<Prices> createState() => _PricesState();
+}
+
+class _PricesState extends State<Prices> {
+  final text = TextEditingController();
+  int count = 0;
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  Future<void> load() async {
+    final r = await db.rawQuery('SELECT COUNT(*) AS n FROM prices');
+    if (mounted) setState(() => count = r.first['n'] as int);
+  }
+
+  Future<void> save() async {
+    final pattern = RegExp(r'^(.*?)[\s;|]+(\d[\d,٬]*)$');
+    final batch = db.batch();
+    final bad = <String>[];
+    var ok = 0;
+    for (final raw in text.text.split('\n')) {
+      final line = norm(raw);
+      if (line.isEmpty) continue;
+      final m = pattern.firstMatch(line);
+      if (m == null) {
+        bad.add(raw);
+        continue;
+      }
+      batch.rawInsert('INSERT OR REPLACE INTO prices(name, price) VALUES(?, ?)', [m[1]!.trim(), number(m[2]!)]);
+      ok++;
+    }
+    await batch.commit(noResult: true);
+    text.text = bad.join('\n');
+    await load();
+    if (mounted) say(context, '$ok کالا ثبت شد؛ ${bad.length} خط خوانده نشد.');
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('لیست قیمت ($count کالا)')),
+        body: ListView(padding: const EdgeInsets.all(16), children: [
+          const Text('هر خط: نام کالا، فاصله، قیمت به ریال. می‌توانید دو ستون را از Excel کپی کنید.'),
+          TextField(controller: text, maxLines: 12, decoration: const InputDecoration(border: OutlineInputBorder())),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: save, child: const Text('ثبت در لیست')),
+          TextButton(
+              onPressed: () async {
+                final yes = await showDialog<bool>(
+                    context: context,
+                    builder: (c) => AlertDialog(title: const Text('همه لیست قیمت پاک شود؟'), actions: [
+                          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('خیر')),
+                          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('بله، پاک شود')),
+                        ]));
+                if (yes == true) {
+                  await db.delete('prices');
+                  load();
+                }
+              },
+              child: const Text('پاک کردن لیست')),
+        ]),
+      );
+}
+
+class Settings extends StatefulWidget {
+  const Settings({super.key});
+  @override
+  State<Settings> createState() => _SettingsState();
+}
+
+class _SettingsState extends State<Settings> {
+  Map<String, String>? values;
+  @override
+  void initState() {
+    super.initState();
+    () async {
+      final v = {'store': await getSetting('store') ?? '', 'token': await getSetting('token') ?? ''};
+      if (mounted) setState(() => values = v);
+    }();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('تنظیمات')),
+        body: values == null
+            ? const SizedBox()
+            : ListView(padding: const EdgeInsets.all(16), children: [
+                input(values!, 'store', 'نام فروشگاه', () => setSetting('store', values!['store']!)),
+                input(values!, 'token', 'توکن بازوی بله', () => setSetting('token', values!['token']!.trim())),
+              ]),
+      );
+}
+
+class Editor extends StatefulWidget {
+  final int id;
+  final Map<String, dynamic> inv;
+  const Editor(this.id, this.inv, {super.key});
+  @override
+  State<Editor> createState() => _EditorState();
+}
+
+class _EditorState extends State<Editor> {
+  List<Map<String, Object?>> found = [];
+  final search = TextEditingController();
+  bool busy = false;
+  Map<String, dynamic> get inv => widget.inv;
+  List get lines => inv['lines'] as List;
+
+  void changed() {
+    setState(() {});
+    db.update('invoices', {'data': jsonEncode(inv)}, where: 'id = ?', whereArgs: [widget.id]);
+  }
+
+  Future<void> find(String q) async {
+    final words = norm(q).split(' ').where((w) => w.isNotEmpty).toList();
+    final r = words.isEmpty
+        ? <Map<String, Object?>>[]
+        : await db.query('prices',
+            where: words.map((_) => 'name LIKE ?').join(' AND '),
+            whereArgs: words.map((w) => '%$w%').toList(),
+            limit: 8);
+    if (mounted) setState(() => found = r);
+  }
+
+  void add(String name, num base, bool manual) {
+    lines.add({'key': DateTime.now().microsecondsSinceEpoch, 'name': name, 'base': base, 'manual': manual, 'qty': '1', 'discount': ''});
+    search.clear();
+    found = [];
+    changed();
+  }
+
+  Future<File> makePdf() async {
+    final store = await getSetting('store') ?? '';
+    final d = Jalali.now();
+    final doc = pw.Document();
+    const perPage = 22;
+    final pages = (lines.length / perPage).ceil();
+    for (var page = 0; page < pages; page++) {
+      final rec = ui.PictureRecorder();
+      final c = Canvas(rec);
+      c.drawRect(const Rect.fromLTWH(0, 0, 1240, 1754), Paint()..color = Colors.white);
+      void write(String t, double right, double y, double width, {double size = 24}) {
+        final tp = TextPainter(
+            text: TextSpan(text: t, style: TextStyle(fontFamily: 'Vazirmatn', fontSize: size, color: Colors.black)),
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right)
+          ..layout(minWidth: width, maxWidth: width);
+        tp.paint(c, Offset(right - width, y));
+      }
+
+      write(store, 1180, 60, 1120, size: 40);
+      write('پیش‌فاکتور شماره ${widget.id}    تاریخ ${d.year}/${d.month}/${d.day}    صفحه ${page + 1} از $pages', 1180, 130, 1120);
+      write('خریدار: ${inv['buyer'] ?? ''}    تلفن: ${inv['phone'] ?? ''}', 1180, 175, 1120);
+      write('نشانی: ${inv['address'] ?? ''}', 1180, 220, 1120);
+      const widths = [70.0, 440.0, 90.0, 180.0, 140.0, 200.0];
+      var y = 290.0;
+      void tableRow(List<String> cells) {
+        var x = 1180.0;
+        for (var i = 0; i < 6; i++) {
+          write(cells[i], x - 8, y, widths[i] - 16, size: 21);
+          x -= widths[i];
+        }
+        y += 58;
+        c.drawLine(Offset(60, y - 8), Offset(1180, y - 8), Paint()..color = Colors.grey);
+      }
+
+      tableRow(['ردیف', 'نام کالا', 'تعداد', 'قیمت واحد', 'تخفیف', 'مبلغ کل']);
+      for (var i = page * perPage; i < lines.length && i < (page + 1) * perPage; i++) {
+        final l = lines[i] as Map;
+        tableRow(['${i + 1}', '${l['name']}', '${l['qty']}', money(unitPrice(l, inv)), money(number('${l['discount']}')), money(lineTotal(l, inv))]);
+      }
+      if (page == pages - 1) {
+        write('جمع کل: ${money(total(inv))} ریال', 1180, y + 20, 1120, size: 30);
+        write('توضیحات: ${inv['note'] ?? ''}', 1180, y + 80, 1120);
+      }
+      final image = await rec.endRecording().toImage(1240, 1754);
+      final png = (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+      doc.addPage(pw.Page(pageFormat: PdfPageFormat.a4, margin: pw.EdgeInsets.zero, build: (_) => pw.Image(pw.MemoryImage(png))));
+    }
+    final dir = await getApplicationDocumentsDirectory();
+    return File(p.join(dir.path, 'invoice-${widget.id}.pdf')).writeAsBytes(await doc.save());
+  }
+
+  Future<void> send() async {
+    final token = await getSetting('token') ?? '';
+    if (!mounted) return;
+    if (token.isEmpty) return say(context, 'اول توکن بازوی بله را در تنظیمات وارد کنید.');
+    if (lines.isEmpty) return say(context, 'پیش‌فاکتور خالی است.');
+    setState(() => busy = true);
+    try {
+      final api = 'https://tapi.bale.ai/bot$token';
+      final res = await http.get(Uri.parse('$api/getUpdates')).timeout(const Duration(seconds: 20));
+      final body = jsonDecode(utf8.decode(res.bodyBytes)) as Map;
+      if (body['ok'] != true) throw 'توکن پذیرفته نشد';
+      for (final u in body['result'] as List) {
+        final chat = (u as Map)['message']?['chat'];
+        if (chat != null) {
+          await db.rawInsert('INSERT OR REPLACE INTO chats(id, name) VALUES(?, ?)',
+              ['${chat['id']}', '${chat['first_name'] ?? chat['title'] ?? chat['id']} ${chat['last_name'] ?? ''}']);
+        }
+      }
+      final chats = await db.query('chats', orderBy: 'name');
+      if (!mounted) return;
+      if (chats.isEmpty) return say(context, 'هنوز کسی به بازو پیام نداده است.');
+      final chat = await showDialog<Map<String, Object?>>(
+          context: context,
+          builder: (c) => SimpleDialog(title: const Text('تأیید و ارسال به:'), children: [
+                for (final x in chats)
+                  SimpleDialogOption(onPressed: () => Navigator.pop(c, x), child: Text('${x['name']}'))
+              ]));
+      if (chat == null) return;
+      final file = await makePdf();
+      final req = http.MultipartRequest('POST', Uri.parse('$api/sendDocument'))
+        ..fields['chat_id'] = '${chat['id']}'
+        ..files.add(await http.MultipartFile.fromPath('document', file.path));
+      final sent = await req.send().timeout(const Duration(seconds: 60));
+      final answer = jsonDecode(await sent.stream.bytesToString()) as Map;
+      if (answer['ok'] != true) throw '${answer['description']}';
+      if (mounted) say(context, 'برای ${chat['name']} ارسال شد.');
+    } catch (e) {
+      // متن خطا ممکن است نشانی حاوی توکن داشته باشد
+      if (mounted) say(context, e is String ? 'ارسال نشد: $e' : 'ارسال نشد. اینترنت را بررسی کنید.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text('پیش‌فاکتور ${widget.id}')),
+        bottomNavigationBar: SafeArea(
+            child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text('جمع کل: ${money(total(inv))} ریال', style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                      onPressed: busy ? null : send,
+                      icon: const Icon(Icons.send),
+                      label: Text(busy ? 'صبر کنید…' : 'ساخت PDF و ارسال با بله')),
+                ]))),
+        body: ListView(padding: const EdgeInsets.all(8), children: [
+          input(inv, 'buyer', 'نام خریدار', changed),
+          input(inv, 'phone', 'تلفن', changed),
+          input(inv, 'address', 'نشانی', changed),
+          input(inv, 'percent', 'درصد افزایش (برای کاهش، منفی)', changed),
+          SwitchListTile(
+              title: const Text('گرد کردن رو به بالا تا ۵۰۰ ریال'),
+              value: inv['round'] == true,
+              onChanged: (v) {
+                inv['round'] = v;
+                changed();
+              }),
+          TextField(controller: search, decoration: const InputDecoration(labelText: 'جست‌وجوی کالا'), onChanged: find),
+          for (final f in found)
+            ListTile(
+                title: Text('${f['name']}'),
+                subtitle: Text(money(f['price'] as num)),
+                onTap: () => add('${f['name']}', f['price'] as num, false)),
+          TextButton(
+              onPressed: () => add(search.text, 0, true),
+              child: const Text('افزودن ردیف دستی (کالای خارج از لیست)')),
+          for (final l in lines.cast<Map>())
+            Card(
+                key: ValueKey(l['key']),
+                child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(children: [
+                      if (l['manual'] == true) ...[
+                        input(l, 'name', 'نام کالا', changed),
+                        input(l, 'price', 'قیمت واحد (ریال)', () {
+                          l['base'] = number('${l['price']}');
+                          changed();
+                        }),
+                      ] else
+                        Text('${l['name']}  |  ${money(unitPrice(l, inv))}'),
+                      Row(children: [
+                        Expanded(child: input(l, 'qty', 'تعداد', changed)),
+                        Expanded(child: input(l, 'discount', 'تخفیف (ریال)', changed)),
+                        IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () {
+                              lines.remove(l);
+                              changed();
+                            }),
+                      ]),
+                      Text('مبلغ: ${money(lineTotal(l, inv))}'),
+                    ]))),
+          input(inv, 'note', 'توضیحات', changed, lines: 2),
+        ]),
+      );
+}

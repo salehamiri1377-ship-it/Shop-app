@@ -10,24 +10,33 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
+import 'invoice.dart';
 
 late Database db;
 final theme = ValueNotifier(ThemeMode.system);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  db = await openDatabase(p.join(await getDatabasesPath(), 'project.db'), version: 1,
+  db = await openDatabase(p.join(await getDatabasesPath(), 'project.db'), version: 2, onUpgrade: (d, a, b) => createV2(d),
       onCreate: (d, v) async {
     await d.execute('CREATE TABLE settings(k TEXT PRIMARY KEY, v TEXT)');
     await d.execute('CREATE TABLE requests(id INTEGER PRIMARY KEY, image TEXT, kind TEXT, created TEXT)');
     await d.execute('CREATE TABLE items(id INTEGER PRIMARY KEY, request INTEGER, name TEXT, qty TEXT, unit TEXT)');
+    await createV2(d);
   });
   runApp(const App());
+}
+
+Future<void> createV2(Database d) async {
+  await d.execute('CREATE TABLE prices(name TEXT PRIMARY KEY, price REAL)');
+  await d.execute('CREATE TABLE invoices(id INTEGER PRIMARY KEY, data TEXT)');
+  await d.execute('CREATE TABLE chats(id TEXT PRIMARY KEY, name TEXT)');
 }
 
 class App extends StatelessWidget {
   const App({super.key});
   ThemeData style(Brightness b) => ThemeData(
+      fontFamily: 'Vazirmatn',
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFF57C00), brightness: b));
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
@@ -198,6 +207,10 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('درخواست‌ها'), actions: [
+          IconButton(
+              tooltip: 'پیش‌فاکتورها',
+              icon: const Icon(Icons.receipt_long),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const Invoices()))),
           IconButton(tooltip: 'کپی ردیف‌ها', icon: const Icon(Icons.copy_outlined), onPressed: export),
           IconButton(
               tooltip: 'تم روشن/تیره',
