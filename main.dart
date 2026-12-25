@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -75,6 +76,16 @@ String randomCode(int length) {
   return List.generate(length, (_) => chars[r.nextInt(chars.length)]).join();
 }
 
+Future<bool> fingerprint() async {
+  try {
+    return await LocalAuthentication().authenticate(
+        localizedReason: 'اثر انگشت خود را بزنید',
+        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true));
+  } catch (_) {
+    return false;
+  }
+}
+
 class Login extends StatefulWidget {
   const Login({super.key});
   @override
@@ -86,12 +97,28 @@ class _LoginState extends State<Login> {
   final code = TextEditingController();
   bool? isNew;
   bool recovering = false;
+  bool bio = false;
+
+  Future<void> bioLogin() async {
+    if (await fingerprint() && mounted) {
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Home()));
+    }
+  }
   String? error;
 
   @override
   void initState() {
     super.initState();
-    getSetting('pass').then((v) => setState(() => isNew = v == null));
+    () async {
+      final fresh = await getSetting('pass') == null;
+      final on = !fresh && await getSetting('bio') == '1';
+      if (!mounted) return;
+      setState(() {
+        isNew = fresh;
+        bio = on;
+      });
+      if (on) bioLogin();
+    }();
   }
 
   Future<void> submit() async {
@@ -144,6 +171,9 @@ class _LoginState extends State<Login> {
                 labelText: isNew! || recovering ? 'رمز جدید' : 'رمز', errorText: error)),
         const SizedBox(height: 20),
         FilledButton(onPressed: submit, child: Text(isNew! || recovering ? 'ذخیره رمز' : 'ورود')),
+        if (bio && !recovering)
+          OutlinedButton.icon(
+              onPressed: bioLogin, icon: const Icon(Icons.fingerprint), label: const Text('ورود با اثر انگشت')),
         if (!isNew!)
           TextButton(
               onPressed: () => setState(() {

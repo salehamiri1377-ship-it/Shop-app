@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'main.dart';
 
@@ -176,7 +177,7 @@ class _SettingsState extends State<Settings> {
   void initState() {
     super.initState();
     () async {
-      final v = {'store': await getSetting('store') ?? '', 'token': await getSetting('token') ?? ''};
+      final v = {'store': await getSetting('store') ?? '', 'token': await getSetting('token') ?? '', 'bio': await getSetting('bio') ?? '0'};
       if (mounted) setState(() => values = v);
     }();
   }
@@ -189,6 +190,17 @@ class _SettingsState extends State<Settings> {
             : ListView(padding: const EdgeInsets.all(16), children: [
                 input(values!, 'store', 'نام فروشگاه', () => setSetting('store', values!['store']!)),
                 input(values!, 'token', 'توکن بازوی بله', () => setSetting('token', values!['token']!.trim())),
+                SwitchListTile(
+                    title: const Text('ورود با اثر انگشت'),
+                    value: values!['bio'] == '1',
+                    onChanged: (on) async {
+                      if (on && !await fingerprint()) {
+                        if (context.mounted) say(context, 'اثر انگشت تأیید نشد. آن را در تنظیمات گوشی بررسی کنید.');
+                        return;
+                      }
+                      await setSetting('bio', on ? '1' : '0');
+                      if (mounted) setState(() => values!['bio'] = on ? '1' : '0');
+                    }),
               ]),
       );
 }
@@ -329,7 +341,32 @@ class _EditorState extends State<Editor> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text('پیش‌فاکتور ${widget.id}')),
+        appBar: AppBar(title: Text('پیش‌فاکتور ${widget.id}'), actions: [
+          IconButton(
+              tooltip: 'دیدن PDF',
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: () {
+                if (lines.isEmpty) return say(context, 'پیش‌فاکتور خالی است.');
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => Scaffold(
+                            appBar: AppBar(title: const Text('پیش‌نمایش')),
+                            body: PdfPreview(
+                                build: (_) async => (await makePdf()).readAsBytes(),
+                                canChangePageFormat: false,
+                                canChangeOrientation: false,
+                                canDebug: false))));
+              }),
+          TextButton.icon(
+              icon: const Icon(Icons.check),
+              label: const Text('ثبت'),
+              onPressed: () {
+                changed();
+                say(context, 'پیش‌فاکتور ثبت شد.');
+                Navigator.pop(context);
+              }),
+        ]),
         bottomNavigationBar: SafeArea(
             child: Padding(
                 padding: const EdgeInsets.all(12),
