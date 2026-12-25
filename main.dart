@@ -254,9 +254,8 @@ class _PhotosState extends State<Photos> {
         appBar: AppBar(title: const Text('عکس‌ها'), actions: [
           IconButton(tooltip: 'کپی ردیف‌ها', icon: const Icon(Icons.copy_outlined), onPressed: export),
         ]),
-        body: requests.isEmpty
-            ? const Center(child: Text('از درخواست مشتری عکس بگیرید.'))
-            : ListView(children: [
+        body: ListView(padding: const EdgeInsets.all(10), children: [
+                PageHero(Icons.photo_camera_outlined, 'عکس درخواست مشتری‌ها', value: requests.length, unit: 'عکس'),
                 for (final r in requests)
                   ListTile(
                     leading: Image.file(File(r['image'] as String), width: 56, fit: BoxFit.cover, cacheWidth: 150),

@@ -84,14 +84,26 @@ class _InvoicesState extends State<Invoices> {
         appBar: AppBar(title: const Text('پیش‌فاکتورها')),
         floatingActionButton: FloatingActionButton.extended(
             onPressed: create, icon: const Icon(Icons.add), label: const Text('پیش‌فاکتور جدید')),
-        body: ListView(children: [
-          for (final r in rows)
+        body: ListView(padding: const EdgeInsets.fromLTRB(10, 0, 10, 100), children: [
+          PageHero(Icons.receipt_long, 'جمع همه پیش‌فاکتورها',
+              value: rows.fold<num>(0, (sum, r) => sum + total(jsonDecode(r['data'] as String) as Map)), unit: 'ریال'),
+          if (rows.isEmpty) const Center(child: Text('هنوز پیش‌فاکتوری ندارید.')),
+          for (var n = 0; n < rows.length; n++)
             Builder(builder: (_) {
+              final r = rows[n];
               final d = jsonDecode(r['data'] as String) as Map<String, dynamic>;
-              return ListTile(
-                  title: Text('شماره ${r['id']}  ${d['buyer'] ?? ''}'),
-                  subtitle: Text('${money(total(d))} ریال'),
-                  onTap: () => go(Editor(r['id'] as int, d)));
+              return FlowTile(
+                  n,
+                  Card(
+                      margin: EdgeInsets.zero,
+                      child: ListTile(
+                          minTileHeight: 84,
+                          leading: CircleAvatar(backgroundColor: orange, foregroundColor: ink, child: Text('${r['id']}')),
+                          title: Text('${d['buyer'] ?? 'بدون نام'}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          subtitle: Text('${money(total(d))} ریال  •  ${(d['lines'] as List).length} قلم'),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => go(Editor(r['id'] as int, d)))),
+                  key: ValueKey(r['id']));
             })
         ]),
       );
@@ -143,6 +155,7 @@ class _PricesState extends State<Prices> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text('لیست قیمت ($count کالا)')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
+          PageHero(Icons.list_alt, 'کالاهای ثبت‌شده', value: count, unit: 'کالا'),
           const Text('هر خط: نام کالا، فاصله، قیمت به ریال. می‌توانید دو ستون را از Excel کپی کنید.'),
           TextField(controller: text, maxLines: 12, decoration: const InputDecoration(border: OutlineInputBorder())),
           const SizedBox(height: 12),
@@ -188,6 +201,7 @@ class _SettingsState extends State<Settings> {
         body: values == null
             ? const SizedBox()
             : ListView(padding: const EdgeInsets.all(16), children: [
+                const PageHero(Icons.settings, 'تنظیمات کسب‌وکار'),
                 input(values!, 'store', 'نام کسب‌وکار', () => setSetting('store', values!['store']!)),
                 input(values!, 'token', 'توکن بازوی بله', () => setSetting('token', values!['token']!.trim())),
                 SwitchListTile(
@@ -398,6 +412,7 @@ class _EditorState extends State<Editor> {
                       label: Text(busy ? 'صبر کنید…' : 'ساخت PDF و ارسال با بله')),
                 ]))),
         body: ListView(padding: const EdgeInsets.all(8), children: [
+          PageHero(Icons.edit_note, 'جمع این پیش‌فاکتور', value: total(inv), unit: 'ریال'),
           input(inv, 'buyer', 'نام خریدار', changed),
           input(inv, 'phone', 'تلفن', changed),
           input(inv, 'address', 'نشانی', changed),
@@ -419,9 +434,10 @@ class _EditorState extends State<Editor> {
               onPressed: () => add(search.text, 0, true),
               child: const Text('افزودن ردیف دستی (کالای خارج از لیست)')),
           for (final l in lines.cast<Map>())
-            Card(
+            Enter(
+                1,
                 key: ValueKey(l['key']),
-                child: Padding(
+                Card(child: Padding(
                     padding: const EdgeInsets.all(8),
                     child: Column(children: [
                       if (l['manual'] == true) ...[
@@ -444,7 +460,7 @@ class _EditorState extends State<Editor> {
                             }),
                       ]),
                       Text('مبلغ: ${money(lineTotal(l, inv))}'),
-                    ]))),
+                    ])))),
           input(inv, 'note', 'توضیحات', changed, lines: 2),
         ]),
       );

@@ -20,6 +20,7 @@ ThemeData appTheme(Brightness b) {
     colorScheme: ColorScheme.fromSeed(seedColor: orange, brightness: b)
         .copyWith(primary: dark ? orange : const Color(0xFFA64500), onPrimary: dark ? ink : Colors.white),
     scaffoldBackgroundColor: dark ? const Color(0xFF15120F) : const Color(0xFFF3EDE2),
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: Slide()}),
     appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent),
     cardTheme: CardThemeData(color: card, shape: round),
     inputDecorationTheme: InputDecorationTheme(
@@ -245,4 +246,92 @@ class _HomeState extends State<Home> {
           node(4, 'تنظیمات', 'کسب‌وکار، اثر انگشت، بله', Icons.settings, () => const Settings()),
         ]),
       );
+}
+
+class Slide extends PageTransitionsBuilder {
+  const Slide();
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> a, Animation<double> b, Widget child) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+    final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
+    return FadeTransition(
+        opacity: c,
+        child: SlideTransition(
+            position: Tween(begin: const Offset(-.25, 0), end: Offset.zero).animate(c),
+            child: ScaleTransition(scale: Tween(begin: .94, end: 1.0).animate(c), child: child)));
+  }
+}
+
+/// سربرگ متحرک صفحه‌ها: حلقه چرخان، عدد شمارنده و خط جریان.
+class PageHero extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final num? value;
+  final String unit;
+  const PageHero(this.icon, this.title, {super.key, this.value, this.unit = ''});
+  @override
+  Widget build(BuildContext context) => Enter(
+      1,
+      Container(
+          margin: const EdgeInsets.fromLTRB(4, 4, 4, 16),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+              color: orange,
+              borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(8), topRight: Radius.circular(32),
+                  bottomLeft: Radius.circular(32), bottomRight: Radius.circular(32))),
+          child: Row(children: [
+            SizedBox(
+                width: 84,
+                height: 84,
+                child: Stack(alignment: Alignment.center, children: [
+                  Positioned.fill(
+                      child: Loop(const Duration(seconds: 6),
+                          (t) => CustomPaint(painter: _InkRing(t * 6.283)))),
+                  Loop(const Duration(seconds: 2),
+                      (t) => Transform.scale(scale: 1 + .12 * sin(t * 6.283), child: Icon(icon, size: 36, color: ink))),
+                ])),
+            const SizedBox(width: 16),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(color: ink, fontSize: 18, fontWeight: FontWeight.bold)),
+              if (value != null)
+                TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: value!.toDouble()),
+                    duration: const Duration(milliseconds: 900),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, v, __) => Text('${money(v)} $unit',
+                        style: const TextStyle(color: ink, fontSize: 26, fontWeight: FontWeight.w900))),
+            ])),
+          ])));
+}
+
+class _InkRing extends CustomPainter {
+  final double turn;
+  _InkRing(this.turn);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..style = PaintingStyle.stroke..strokeWidth = 7..strokeCap = StrokeCap.round..color = ink;
+    for (var i = 0; i < 6; i++) {
+      canvas.drawArc((Offset.zero & size).deflate(5), turn + i * pi / 3, .6, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_InkRing old) => old.turn != turn;
+}
+
+/// ردیفی که کنار خط جریان قرار می‌گیرد.
+class FlowTile extends StatelessWidget {
+  final int order;
+  final Widget child;
+  const FlowTile(this.order, this.child, {super.key});
+  @override
+  Widget build(BuildContext context) => Enter(
+      min(order, 7) + 1,
+      IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SizedBox(width: 26, child: Loop(const Duration(milliseconds: 900), (t) => CustomPaint(painter: Flow(t)))),
+        Expanded(child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: child)),
+      ])));
 }
