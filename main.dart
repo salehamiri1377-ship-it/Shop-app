@@ -11,10 +11,10 @@ import 'package:local_auth/local_auth.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
-import 'invoice.dart';
+import 'ui.dart';
 
 late Database db;
-final theme = ValueNotifier(ThemeMode.system);
+final theme = ValueNotifier(ThemeMode.dark);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,16 +36,13 @@ Future<void> createV2(Database d) async {
 
 class App extends StatelessWidget {
   const App({super.key});
-  ThemeData style(Brightness b) => ThemeData(
-      fontFamily: 'Vazirmatn',
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFF57C00), brightness: b));
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
       valueListenable: theme,
       builder: (_, mode, __) => MaterialApp(
             title: 'Project',
-            theme: style(Brightness.light),
-            darkTheme: style(Brightness.dark),
+            theme: appTheme(Brightness.light),
+            darkTheme: appTheme(Brightness.dark),
             themeMode: mode,
             locale: const Locale('fa'),
             supportedLocales: const [Locale('fa')],
@@ -101,7 +98,7 @@ class _LoginState extends State<Login> {
 
   Future<void> bioLogin() async {
     if (await fingerprint() && mounted) {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Home()));
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Start()));
     }
   }
   String? error;
@@ -153,27 +150,45 @@ class _LoginState extends State<Login> {
       return setState(() => error = 'رمز درست نیست.');
     }
     if (!mounted) return;
-    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Home()));
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const Start()));
   }
 
   @override
   Widget build(BuildContext context) {
     if (isNew == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    final creating = isNew! || recovering;
     return Scaffold(
-      appBar: AppBar(title: Text(isNew! ? 'ساخت رمز' : 'ورود')),
-      body: ListView(padding: const EdgeInsets.all(24), children: [
-        if (recovering)
+      body: SafeArea(
+          child: ListView(padding: const EdgeInsets.all(28), children: [
+        Center(
+            child: SizedBox(
+                width: 220,
+                height: 220,
+                child: Stack(alignment: Alignment.center, children: [
+                  Positioned.fill(
+                      child: Loop(const Duration(seconds: 14),
+                          (t) => CustomPaint(painter: Ring(.65, turn: t * 6.283, parts: 8)))),
+                  IconButton.filled(
+                      tooltip: 'ورود با اثر انگشت',
+                      iconSize: 76,
+                      padding: const EdgeInsets.all(30),
+                      onPressed: bio && !recovering ? bioLogin : null,
+                      icon: Icon(bio ? Icons.fingerprint : Icons.lock_outline)),
+                ]))),
+        const SizedBox(height: 16),
+        Text(isNew! ? 'ساخت رمز' : 'خوش آمدید',
+            textAlign: TextAlign.center, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 24),
+        if (recovering) ...[
           TextField(controller: code, decoration: const InputDecoration(labelText: 'کد بازیابی')),
+          const SizedBox(height: 12),
+        ],
         TextField(
             controller: pass,
             obscureText: true,
-            decoration: InputDecoration(
-                labelText: isNew! || recovering ? 'رمز جدید' : 'رمز', errorText: error)),
-        const SizedBox(height: 20),
-        FilledButton(onPressed: submit, child: Text(isNew! || recovering ? 'ذخیره رمز' : 'ورود')),
-        if (bio && !recovering)
-          OutlinedButton.icon(
-              onPressed: bioLogin, icon: const Icon(Icons.fingerprint), label: const Text('ورود با اثر انگشت')),
+            decoration: InputDecoration(labelText: creating ? 'رمز جدید' : 'رمز', errorText: error)),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: submit, child: Text(creating ? 'ذخیره رمز' : 'ورود')),
         if (!isNew!)
           TextButton(
               onPressed: () => setState(() {
@@ -181,18 +196,18 @@ class _LoginState extends State<Login> {
                     error = null;
                   }),
               child: Text(recovering ? 'بازگشت به ورود' : 'رمز را فراموش کرده‌ام')),
-      ]),
+      ])),
     );
   }
 }
 
-class Home extends StatefulWidget {
-  const Home({super.key});
+class Photos extends StatefulWidget {
+  const Photos({super.key});
   @override
-  State<Home> createState() => _HomeState();
+  State<Photos> createState() => _PhotosState();
 }
 
-class _HomeState extends State<Home> {
+class _PhotosState extends State<Photos> {
   List<Map<String, Object?>> requests = [];
 
   @override
@@ -236,18 +251,8 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('درخواست‌ها'), actions: [
-          IconButton(
-              tooltip: 'پیش‌فاکتورها',
-              icon: const Icon(Icons.receipt_long),
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const Invoices()))),
+        appBar: AppBar(title: const Text('عکس‌ها'), actions: [
           IconButton(tooltip: 'کپی ردیف‌ها', icon: const Icon(Icons.copy_outlined), onPressed: export),
-          IconButton(
-              tooltip: 'تم روشن/تیره',
-              icon: const Icon(Icons.brightness_6_outlined),
-              onPressed: () => theme.value = Theme.of(context).brightness == Brightness.dark
-                  ? ThemeMode.light
-                  : ThemeMode.dark),
         ]),
         body: requests.isEmpty
             ? const Center(child: Text('از درخواست مشتری عکس بگیرید.'))

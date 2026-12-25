@@ -10,6 +10,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'main.dart';
+import 'ui.dart';
 
 String norm(String s) {
   for (var i = 0; i < 10; i++) {
@@ -47,7 +48,8 @@ Widget input(Map m, String key, String label, VoidCallback changed, {int lines =
         }));
 
 class Invoices extends StatefulWidget {
-  const Invoices({super.key});
+  final bool startNew;
+  const Invoices({super.key, this.startNew = false});
   @override
   State<Invoices> createState() => _InvoicesState();
 }
@@ -58,6 +60,7 @@ class _InvoicesState extends State<Invoices> {
   void initState() {
     super.initState();
     load();
+    if (widget.startNew) WidgetsBinding.instance.addPostFrameCallback((_) => create());
   }
 
   Future<void> load() async {
@@ -78,10 +81,7 @@ class _InvoicesState extends State<Invoices> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('پیش‌فاکتورها'), actions: [
-          IconButton(tooltip: 'لیست قیمت', icon: const Icon(Icons.list_alt), onPressed: () => go(const Prices())),
-          IconButton(tooltip: 'تنظیمات', icon: const Icon(Icons.settings), onPressed: () => go(const Settings())),
-        ]),
+        appBar: AppBar(title: const Text('پیش‌فاکتورها')),
         floatingActionButton: FloatingActionButton.extended(
             onPressed: create, icon: const Icon(Icons.add), label: const Text('پیش‌فاکتور جدید')),
         body: ListView(children: [
@@ -188,7 +188,7 @@ class _SettingsState extends State<Settings> {
         body: values == null
             ? const SizedBox()
             : ListView(padding: const EdgeInsets.all(16), children: [
-                input(values!, 'store', 'نام فروشگاه', () => setSetting('store', values!['store']!)),
+                input(values!, 'store', 'نام کسب‌وکار', () => setSetting('store', values!['store']!)),
                 input(values!, 'token', 'توکن بازوی بله', () => setSetting('token', values!['token']!.trim())),
                 SwitchListTile(
                     title: const Text('ورود با اثر انگشت'),
@@ -237,7 +237,7 @@ class _EditorState extends State<Editor> {
   }
 
   void add(String name, num base, bool manual) {
-    lines.add({'key': DateTime.now().microsecondsSinceEpoch, 'name': name, 'base': base, 'manual': manual, 'qty': '1', 'discount': ''});
+    lines.add({'key': DateTime.now().microsecondsSinceEpoch, 'name': name, 'base': base, 'manual': manual, 'qty': '1', 'unit': 'عدد', 'discount': ''});
     search.clear();
     found = [];
     changed();
@@ -245,6 +245,12 @@ class _EditorState extends State<Editor> {
 
   Future<File> makePdf() async {
     final store = await getSetting('store') ?? '';
+    final logoPath = await getSetting('logo');
+    ui.Image? logo;
+    if (logoPath != null && await File(logoPath).exists()) {
+      final codec = await ui.instantiateImageCodec(await File(logoPath).readAsBytes());
+      logo = (await codec.getNextFrame()).image;
+    }
     final d = Jalali.now();
     final doc = pw.Document();
     const perPage = 22;
@@ -263,6 +269,9 @@ class _EditorState extends State<Editor> {
       }
 
       write(store, 1180, 60, 1120, size: 40);
+      if (logo != null) {
+        paintImage(canvas: c, rect: const Rect.fromLTWH(60, 40, 180, 130), image: logo, fit: BoxFit.contain);
+      }
       write('پیش‌فاکتور شماره ${widget.id}    تاریخ ${d.year}/${d.month}/${d.day}    صفحه ${page + 1} از $pages', 1180, 130, 1120);
       write('خریدار: ${inv['buyer'] ?? ''}    تلفن: ${inv['phone'] ?? ''}', 1180, 175, 1120);
       write('نشانی: ${inv['address'] ?? ''}', 1180, 220, 1120);
@@ -281,7 +290,7 @@ class _EditorState extends State<Editor> {
       tableRow(['ردیف', 'نام کالا', 'تعداد', 'قیمت واحد', 'تخفیف', 'مبلغ کل']);
       for (var i = page * perPage; i < lines.length && i < (page + 1) * perPage; i++) {
         final l = lines[i] as Map;
-        tableRow(['${i + 1}', '${l['name']}', '${l['qty']}', money(unitPrice(l, inv)), money(number('${l['discount']}')), money(lineTotal(l, inv))]);
+        tableRow(['${i + 1}', '${l['name']}', '${l['qty']} ${l['unit'] ?? ''}', money(unitPrice(l, inv)), money(number('${l['discount']}')), money(lineTotal(l, inv))]);
       }
       if (page == pages - 1) {
         write('جمع کل: ${money(total(inv))} ریال', 1180, y + 20, 1120, size: 30);
@@ -330,7 +339,7 @@ class _EditorState extends State<Editor> {
       final sent = await req.send().timeout(const Duration(seconds: 60));
       final answer = jsonDecode(await sent.stream.bytesToString()) as Map;
       if (answer['ok'] != true) throw '${answer['description']}';
-      if (mounted) say(context, 'برای ${chat['name']} ارسال شد.');
+      if (mounted) await sentMark(context, 'برای ${chat['name']} ارسال شد.');
     } catch (e) {
       // متن خطا ممکن است نشانی حاوی توکن داشته باشد
       if (mounted) say(context, e is String ? 'ارسال نشد: $e' : 'ارسال نشد. اینترنت را بررسی کنید.');
@@ -371,7 +380,17 @@ class _EditorState extends State<Editor> {
             child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text('جمع کل: ${money(total(inv))} ریال', style: Theme.of(context).textTheme.titleLarge),
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    TweenAnimationBuilder<double>(
+                        key: ValueKey(total(inv)),
+                        tween: Tween(begin: 0, end: 1),
+                        duration: const Duration(milliseconds: 700),
+                        curve: Curves.easeOut,
+                        builder: (_, v, __) => SizedBox(width: 56, height: 56, child: CustomPaint(painter: Ring(v, turn: -1.571)))),
+                    const SizedBox(width: 14),
+                    Flexible(
+                        child: Text('جمع کل: ${money(total(inv))} ریال', style: Theme.of(context).textTheme.titleLarge)),
+                  ]),
                   const SizedBox(height: 8),
                   FilledButton.icon(
                       onPressed: busy ? null : send,
@@ -415,6 +434,7 @@ class _EditorState extends State<Editor> {
                         Text('${l['name']}  |  ${money(unitPrice(l, inv))}'),
                       Row(children: [
                         Expanded(child: input(l, 'qty', 'تعداد', changed)),
+                        Expanded(child: input(l, 'unit', 'واحد', changed)),
                         Expanded(child: input(l, 'discount', 'تخفیف (ریال)', changed)),
                         IconButton(
                             icon: const Icon(Icons.delete_outline),
