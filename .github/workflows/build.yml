@@ -47,3 +47,10 @@ jobs:
         with:
           name: project-test-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - name: Direct download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk shop-app.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest shop-app.apk --target "$GITHUB_SHA" --title "Test build" --notes "Test version" --latest
