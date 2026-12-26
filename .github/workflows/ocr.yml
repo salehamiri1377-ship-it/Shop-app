@@ -1,31 +1,27 @@
 name: OCR test
 on:
   push:
-    paths: ['ocrtest/sample.jpg', '.github/workflows/ocr.yml']
+    paths: ['.github/workflows/ocr.yml']
 permissions:
   contents: write
 jobs:
   ocr:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: '3.10' }
-      - name: Run models
+        with: { python-version: '3.11' }
+      - name: Run model
         run: |
-          pip install -q huggingface_hub
-          for m in Microscopy Rizeh; do
-            (
-              hf download Reza2kn/Bina-0.4-$m --local-dir /tmp/$m >/dev/null
-              cd /tmp/$m
-              python -m venv v && . v/bin/activate
-              pip install -q -r requirements.txt
-              script=$(echo $m | tr 'A-Z' 'a-z').py
-              python $script $GITHUB_WORKSPACE/ocrtest/sample.jpg --out out
-              cp out/sample.txt $GITHUB_WORKSPACE/ocrtest/$m.txt
-            ) > ocrtest/$m.log 2>&1 || true
-            tail -c 4000 ocrtest/$m.log > t && mv t ocrtest/$m.log
-          done
+          (
+            pip install -q huggingface_hub
+            hf download Reza2kn/Bina-0.4-Koochik --local-dir /tmp/k >/dev/null
+            cd /tmp/k
+            pip install -q -r requirements.txt
+            time python run_ocr.py --device cpu --image $GITHUB_WORKSPACE/ocrtest/sample.jpg --output $GITHUB_WORKSPACE/ocrtest/Koochik.json
+          ) > ocrtest/Koochik.log 2>&1 || true
+          tail -c 3000 ocrtest/Koochik.log > t && mv t ocrtest/Koochik.log
       - name: Save results
         run: |
           git config user.name ci
