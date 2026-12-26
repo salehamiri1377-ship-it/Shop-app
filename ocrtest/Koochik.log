@@ -1,18 +1,32 @@
-[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g` to teach your AI agents how to use the `hf` CLI.[0m
-Fetching 67 files:   0%|          | 0/67 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
-Fetching 67 files:   1%|▏         | 1/67 [00:00<00:07,  8.98it/s]Fetching 67 files:   9%|▉         | 6/67 [00:00<00:01, 30.77it/s]Fetching 67 files:  18%|█▊        | 12/67 [00:00<00:01, 39.92it/s]Fetching 67 files:  27%|██▋       | 18/67 [00:00<00:01, 46.70it/s]Fetching 67 files:  34%|███▍      | 23/67 [00:00<00:01, 39.64it/s]Fetching 67 files:  45%|████▍     | 30/67 [00:00<00:00, 48.31it/s]Fetching 67 files:  54%|█████▎    | 36/67 [00:00<00:00, 51.30it/s]Fetching 67 files:  67%|██████▋   | 45/67 [00:00<00:00, 61.66it/s]Fetching 67 files:  79%|███████▉  | 53/67 [00:01<00:00, 63.44it/s]Fetching 67 files:  91%|█████████ | 61/67 [00:01<00:00, 58.71it/s]Fetching 67 files: 100%|██████████| 67/67 [00:10<00:00,  6.19it/s]
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights:  92%|█████████▏| 471/510 [00:00<00:00, 4708.63it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 4668.55it/s]
+p/k/.rizeh-runtime/table
+    Can't uninstall 'huggingface_hub'. No files were found to uninstall.
+  Attempting uninstall: transformers
+    Found existing installation: transformers 5.14.1
+    Not uninstalling transformers at /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages, outside environment /tmp/k/.rizeh-runtime/table
+    Can't uninstall 'transformers'. No files were found to uninstall.
+
+Successfully installed cfgv-3.5.0 charset_normalizer-3.5.3 distlib-0.4.5 einops-0.8.2 filetype-1.2.0 huggingface-hub-0.36.2 identify-2.6.20 nodeenv-1.12.0 numpy-1.26.4 opencv-python-headless-4.11.0.86 pillow-10.4.0 platformdirs-4.16.0 pre-commit-4.7.0 pydantic-2.12.5 pydantic-core-2.41.5 pydantic-settings-2.16.4 pypdfium2-4.30.0 python-discovery-1.9.16 python-dotenv-1.2.5 requests-2.34.2 surya-ocr-0.17.0 transformers-4.57.1 urllib3-2.8.1 virtualenv-21.19.0
+{"ready": true, "implementation": "surya-ocr0.17.0 dedicated table grid", "weights": {"README.md": "8739f354b75bf1aa6310a0ffac9b7dcafed012c42b771947e48b7f4da8b9d800", "model.safetensors": "8e5093c424a4c8b98d153519f5240532388e209158f656ee701989174dcad6c4", ".gitattributes": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361", "manifest.json": "a533041c5f33dbd55dbd65fc0f2bbd5abe9053749d487e867cce45e75f8a3312", "config.json": "68788909681f0dbe69d16a9b1ad99f87a435a8e14e9f704a2bf0d892fec034a9", "preprocessor_config.json": "3beeaf69ac26ca221ccf981c43212d793a79311033831c88809ad1cce75f432e"}, "device": "cpu", "GPU_used": false, "text_recognition_used": false, "parameters": 105289368, "torch": "2.10.0+cpu", "transformers": "4.57.1"}
+Table helper ready: /tmp/k/.rizeh-runtime/table/bin/python
+Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 14586.10it/s]
 Traceback (most recent call last):
   File "/tmp/k/run_ocr.py", line 56, in <module>
     if __name__=='__main__':main()
                             ^^^^^^
-  File "/tmp/k/run_ocr.py", line 49, in main
-    helper_paths();table=TableReader()
-    ^^^^^^^^^^^^^^
-  File "/tmp/k/table_client.py", line 17, in helper_paths
-    raise RuntimeError('Table helper is not installed. Run: python '+str(root/'setup_table_runtime.py'))
-RuntimeError: Table helper is not installed. Run: python /tmp/k/setup_table_runtime.py
+  File "/tmp/k/run_ocr.py", line 51, in main
+    try:result=recognize_image(model,processor,image,config,task=a.task,policy=a.policy,table_reader=table,table_column_order=a.table_column_order)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/k/run_ocr.py", line 27, in recognize_image
+    items,table_trace=table_reader.plan(image)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/k/table_layout.py", line 11, in plan
+    layout=self.layout(image)
+           ^^^^^^^^^^^^^^^^^^
+  File "/tmp/k/geometry_client.py", line 9, in __call__
+    if not python.exists():raise RuntimeError('Run python setup_table_runtime.py --with-layout before table-v3 OCR')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Run python setup_table_runtime.py --with-layout before table-v3 OCR
 
-real	0m6.051s
-user	0m5.249s
-sys	0m0.699s
+real	0m3.885s
+user	0m3.760s
+sys	0m0.503s
