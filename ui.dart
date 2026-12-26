@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'invoice.dart';
 import 'main.dart';
+import 'ocr.dart';
 
 const orange = Color(0xFFFF8A1F);
 const ink = Color(0xFF1B1008);
@@ -242,7 +243,7 @@ class _HomeState extends State<Home> {
           node(0, 'پیش‌فاکتور جدید', 'ساخت و ارسال', Icons.add_circle_outline, () => const Invoices(startNew: true), hot: true),
           node(1, 'پیش‌فاکتورها', 'سوابق', Icons.receipt_long, () => const Invoices()),
           node(2, 'لیست قیمت', 'کالاها و خدمات', Icons.list_alt, () => const Prices()),
-          node(3, 'عکس‌ها', 'خواندن خودکار: به‌زودی', Icons.photo_camera_outlined, () => const Photos()),
+          node(3, 'عکس به پیش‌فاکتور', 'خواندن عکس و سفارش تلفنی', Icons.document_scanner_outlined, () => const Scan()),
           node(4, 'تنظیمات', 'کسب‌وکار، اثر انگشت، بله', Icons.settings, () => const Settings()),
         ]),
       );

@@ -190,7 +190,7 @@ class _SettingsState extends State<Settings> {
   void initState() {
     super.initState();
     () async {
-      final v = {'store': await getSetting('store') ?? '', 'token': await getSetting('token') ?? '', 'bio': await getSetting('bio') ?? '0'};
+      final v = {'store': await getSetting('store') ?? '', 'token': await getSetting('token') ?? '', 'bio': await getSetting('bio') ?? '0', 'ocrKey': await getSetting('ocrKey') ?? ''};
       if (mounted) setState(() => values = v);
     }();
   }
@@ -204,6 +204,7 @@ class _SettingsState extends State<Settings> {
                 const PageHero(Icons.settings, 'تنظیمات کسب‌وکار'),
                 input(values!, 'store', 'نام کسب‌وکار', () => setSetting('store', values!['store']!)),
                 input(values!, 'token', 'توکن بازوی بله', () => setSetting('token', values!['token']!.trim())),
+                input(values!, 'ocrKey', 'کلید سرویس خواندن عکس', () => setSetting('ocrKey', values!['ocrKey']!.trim())),
                 SwitchListTile(
                     title: const Text('ورود با اثر انگشت'),
                     value: values!['bio'] == '1',
@@ -323,6 +324,7 @@ class _EditorState extends State<Editor> {
     if (!mounted) return;
     if (token.isEmpty) return say(context, 'اول توکن بازوی بله را در تنظیمات وارد کنید.');
     if (lines.isEmpty) return say(context, 'پیش‌فاکتور خالی است.');
+    if (lines.any((l) => (l['base'] as num) == 0)) return say(context, 'قیمت بعضی ردیف‌ها وارد نشده است.');
     setState(() => busy = true);
     try {
       final api = 'https://tapi.bale.ai/bot$token';
