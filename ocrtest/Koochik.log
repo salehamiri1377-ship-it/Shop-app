@@ -1,31 +1,0 @@
-` instead.
-  warnings.warn(
-[2026-12-26 21:40:55] [WARNING] rf-detr - Using a different number of positional encodings than DINOv2, which means we're not loading DINOv2 backbone weights. This is not a problem if finetuning a pretrained RF-DETR model.
-[2026-12-26 21:40:55] [WARNING] rf-detr - Using patch size 16 instead of 14, which means we're not loading DINOv2 backbone weights. This is not a problem if finetuning a pretrained RF-DETR model.
-{"ready": true, "repo": "datalab-to/surya_layout2", "revision": "0aee81d5fd9275c0582e545bf3a56944b1e75679", "device": "cpu", "torch": "2.10.0+cpu", "transformers": "5.14.1"}
-Table helper ready: /tmp/k/.rizeh-runtime/table/bin/python
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 7141.58it/s]
-۲ عدد سرخنده ۳۹ جوی‌تازی
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 6948.09it/s]
-اعدد صره ماسوه آمارک توین‌گازی
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 6396.38it/s]
-۵ میده آغازین صورت
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 6670.02it/s]
-اعدد شرقی سه کاری خنده‌ای
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 6673.97it/s]
-اعتراضی مصنوب تاری
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 7271.53it/s]
-۱۵ خونیم جوش ۳۲۷۴ سایز ۶۵
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 6630.18it/s]
-۲ عدد سرتاینده از خوب‌نظری
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 6721.45it/s]
-اعتراضی محسوبه آن سالگ توجه داردی
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 6769.87it/s]
-۵ میده قطول صورت
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 7133.03it/s]
-اعتبار شمال از مهم داری صده‌ای
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 6620.15it/s]
-امتحده معنوی
-کاری
-Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 6666.11it/s]
-۱۵ علی محمد قبوتی، ۸۲۷۴ سایر ۶۵

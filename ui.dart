@@ -243,7 +243,7 @@ class _HomeState extends State<Home> {
           node(0, 'پیش‌فاکتور جدید', 'ساخت و ارسال', Icons.add_circle_outline, () => const Invoices(startNew: true), hot: true),
           node(1, 'پیش‌فاکتورها', 'سوابق', Icons.receipt_long, () => const Invoices()),
           node(2, 'لیست قیمت', 'کالاها و خدمات', Icons.list_alt, () => const Prices()),
-          node(3, 'عکس به پیش‌فاکتور', 'خواندن عکس و سفارش تلفنی', Icons.document_scanner_outlined, () => const Scan()),
+          node(3, 'عکس به پیش‌فاکتور', 'ثبت سریع که از شما یاد می‌گیرد', Icons.document_scanner_outlined, () => const Scan()),
           node(4, 'تنظیمات', 'کسب‌وکار، اثر انگشت، بله', Icons.settings, () => const Settings()),
         ]),
       );

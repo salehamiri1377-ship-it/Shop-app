@@ -204,7 +204,6 @@ class _SettingsState extends State<Settings> {
                 const PageHero(Icons.settings, 'تنظیمات کسب‌وکار'),
                 input(values!, 'store', 'نام کسب‌وکار', () => setSetting('store', values!['store']!)),
                 input(values!, 'token', 'توکن بازوی بله', () => setSetting('token', values!['token']!.trim())),
-                input(values!, 'ocrKey', 'کلید سرویس خواندن عکس', () => setSetting('ocrKey', values!['ocrKey']!.trim())),
                 SwitchListTile(
                     title: const Text('ورود با اثر انگشت'),
                     value: values!['bio'] == '1',
