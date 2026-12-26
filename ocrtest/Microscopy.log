@@ -1,0 +1,7 @@
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g` to teach your AI agents how to use the `hf` CLI.[0m
+Fetching 15 files:   0%|          | 0/15 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 15 files:  20%|██        | 3/15 [00:00<00:00, 27.63it/s]Fetching 15 files:  40%|████      | 6/15 [00:00<00:00, 11.52it/s]Fetching 15 files:  93%|█████████▎| 14/15 [00:00<00:00, 18.24it/s]Fetching 15 files: 100%|██████████| 15/15 [00:01<00:00, 12.54it/s]
+
+[notice] A new release of pip is available: 23.0.1 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+sample: 30 lines, 1.13s -> out/sample.txt

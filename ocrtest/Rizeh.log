@@ -1,0 +1,30 @@
+%|          | 0/276 [00:00<?, ?it/s]Loading weights: 100%|██████████| 276/276 [00:00<00:00, 5764.59it/s]
+Traceback (most recent call last):
+  File "/tmp/Rizeh/rizeh.py", line 86, in <module>
+    if __name__=='__main__':main()
+  File "/tmp/Rizeh/rizeh.py", line 79, in main
+    O=Path(a.out);O.mkdir(parents=True,exist_ok=True);r=Rizeh(a.device)
+  File "/tmp/Rizeh/rizeh.py", line 45, in __init__
+    self.engine=m.Runtime(device)
+  File "/tmp/Rizeh/stallion/bina04-ink-loss-guard-95k-20261104/production.py", line 8, in __init__
+    s=importlib.util.spec_from_file_location('accepted_table_parent','/tmp/Rizeh/stallion/bina04-table-asides-95k-20261104/production.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);self.parent=m.Runtime(device);self.raw=self.parent.raw;self.core=self.parent.core;self.fallback=None
+  File "/tmp/Rizeh/stallion/bina04-table-asides-95k-20261104/production.py", line 6, in __init__
+    s=importlib.util.spec_from_file_location('graphic_frozen_parent','/tmp/Rizeh/stallion/bina04-assembly-audit-95k-20261104/production.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);self.parent=m.Runtime(device);self.raw=self.parent.raw;self.core=self.parent.core
+  File "/tmp/Rizeh/stallion/bina04-assembly-audit-95k-20261104/production.py", line 6, in __init__
+    s=importlib.util.spec_from_file_location('graphic_frozen_parent','/tmp/Rizeh/stallion/bina04-block-fields-95k-20261103/production.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);self.parent=m.Runtime(device);self.raw=self.parent.raw;self.core=self.parent.core
+  File "/tmp/Rizeh/stallion/bina04-block-fields-95k-20261103/production.py", line 7, in __init__
+    s=importlib.util.spec_from_file_location('block_fields_parent','/tmp/Rizeh/stallion/bina04-quality-route-printscope-95k-20261103/production.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);self.parent=m.Runtime(device);self.raw=self.parent.raw;self.core=self.parent.core
+  File "/tmp/Rizeh/stallion/bina04-quality-route-printscope-95k-20261103/production.py", line 29, in __init__
+    s=importlib.util.spec_from_file_location('quality_frozen_parent','/tmp/Rizeh/stallion/bina04-line-geometry-95k-20261103/production.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);self.parent=m.Runtime(device);self.raw=self.parent.raw;self.core=self.parent.core
+  File "/tmp/Rizeh/stallion/bina04-line-geometry-95k-20261103/production.py", line 10, in __init__
+    s=importlib.util.spec_from_file_location('geometry_accepted_parent','/tmp/Rizeh/stallion/bina04-column-assembly-95k-20261103/production.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);self.parent=m.Runtime(device);role=self.parent.parent.parent;self.core=role.core;self.raw=role.raw;self.numeric=role.numeric
+  File "/tmp/Rizeh/stallion/bina04-column-assembly-95k-20261103/production.py", line 9, in __init__
+    s=importlib.util.spec_from_file_location('columns_frozen_parent','/tmp/Rizeh/stallion/bina04-page-assembly-95k-20261103/production.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);self.parent=m.Runtime(device)
+  File "/tmp/Rizeh/stallion/bina04-page-assembly-95k-20261103/production.py", line 9, in __init__
+    s=importlib.util.spec_from_file_location('assembly_frozen_parent','/tmp/Rizeh/stallion/bina04-detector-role-isolation-95k-20261103/production.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m);self.parent=m.Runtime(device);self.threshold=json.loads((R/'CALIBRATION.json').read_text())['selected']['threshold']
+  File "/tmp/Rizeh/stallion/bina04-detector-role-isolation-95k-20261103/production.py", line 14, in __init__
+    configure_fp32()
+  File "/tmp/Rizeh/stallion/indra-scale/gpu_eval_runtime.py", line 8, in configure_fp32
+    assert torch.cuda.is_available(),'CUDA required for the GPU evaluation lane'
+AssertionError: CUDA required for the GPU evaluation lane
+cp: cannot stat 'out/sample.txt': No such file or directory
