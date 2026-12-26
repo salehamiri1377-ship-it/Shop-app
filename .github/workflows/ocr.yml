@@ -19,6 +19,7 @@ jobs:
             hf download Reza2kn/Bina-0.4-Koochik --local-dir /tmp/k >/dev/null
             cd /tmp/k
             pip install -q -r requirements.txt
+            python setup_table_runtime.py
             time python run_ocr.py --device cpu --image $GITHUB_WORKSPACE/ocrtest/sample.jpg --output $GITHUB_WORKSPACE/ocrtest/Koochik.json
           ) > ocrtest/Koochik.log 2>&1 || true
           tail -c 3000 ocrtest/Koochik.log > t && mv t ocrtest/Koochik.log
