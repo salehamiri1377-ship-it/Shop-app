@@ -1,0 +1,18 @@
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g` to teach your AI agents how to use the `hf` CLI.[0m
+Fetching 67 files:   0%|          | 0/67 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 67 files:   1%|▏         | 1/67 [00:00<00:07,  8.98it/s]Fetching 67 files:   9%|▉         | 6/67 [00:00<00:01, 30.77it/s]Fetching 67 files:  18%|█▊        | 12/67 [00:00<00:01, 39.92it/s]Fetching 67 files:  27%|██▋       | 18/67 [00:00<00:01, 46.70it/s]Fetching 67 files:  34%|███▍      | 23/67 [00:00<00:01, 39.64it/s]Fetching 67 files:  45%|████▍     | 30/67 [00:00<00:00, 48.31it/s]Fetching 67 files:  54%|█████▎    | 36/67 [00:00<00:00, 51.30it/s]Fetching 67 files:  67%|██████▋   | 45/67 [00:00<00:00, 61.66it/s]Fetching 67 files:  79%|███████▉  | 53/67 [00:01<00:00, 63.44it/s]Fetching 67 files:  91%|█████████ | 61/67 [00:01<00:00, 58.71it/s]Fetching 67 files: 100%|██████████| 67/67 [00:10<00:00,  6.19it/s]
+Loading weights:   0%|          | 0/510 [00:00<?, ?it/s]Loading weights:  92%|█████████▏| 471/510 [00:00<00:00, 4708.63it/s]Loading weights: 100%|██████████| 510/510 [00:00<00:00, 4668.55it/s]
+Traceback (most recent call last):
+  File "/tmp/k/run_ocr.py", line 56, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/tmp/k/run_ocr.py", line 49, in main
+    helper_paths();table=TableReader()
+    ^^^^^^^^^^^^^^
+  File "/tmp/k/table_client.py", line 17, in helper_paths
+    raise RuntimeError('Table helper is not installed. Run: python '+str(root/'setup_table_runtime.py'))
+RuntimeError: Table helper is not installed. Run: python /tmp/k/setup_table_runtime.py
+
+real	0m6.051s
+user	0m5.249s
+sys	0m0.699s
