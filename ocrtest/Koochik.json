@@ -1,0 +1,717 @@
+{
+  "ocr_prediction": "۲ عدد سرخنده ۱۳ جوی‌تاری\nاعدد صرف ماسوه امارک توین‌الله بازی\n۵ یدد آغازان صورت\nعدد شرق ۳ به کازی خنه‌ای\nعدد متغول گازی\n۱۵ نخسیم جوش سال‌۲۰۱۴ سالیز\n۶۵",
+  "records": [
+    {
+      "region": {
+        "bbox": [
+          0,
+          0,
+          1365,
+          167
+        ],
+        "pixels": 227955,
+        "index": 0
+      },
+      "selected": {
+        "reason": "primary",
+        "rendered_pixels": [
+          1365,
+          167
+        ],
+        "generated_token_ids": [
+          55103,
+          243,
+          52335,
+          30307,
+          30307,
+          72411,
+          27107,
+          52375,
+          28620,
+          30307,
+          39508,
+          243,
+          54776,
+          55800,
+          243,
+          52349,
+          30780,
+          38395,
+          72372,
+          35107,
+          72381,
+          38395,
+          2
+        ],
+        "generated_content": "۲ عدد سرخنده ۱۳ جوی‌تاری",
+        "ocr_prediction": "۲ عدد سرخنده ۱۳ جوی‌تاری",
+        "tokens": 23,
+        "capped": false,
+        "ended_with_eos": true,
+        "signal": {
+          "flagged": false,
+          "dominant_token4gram_count": 1,
+          "dominant_token4gram_fraction": 0.18181818181818182,
+          "longest_nonwhite_character_run": 2
+        }
+      },
+      "selected_attempt": 0,
+      "attempts": [
+        {
+          "reason": "primary",
+          "rendered_pixels": [
+            1365,
+            167
+          ],
+          "generated_token_ids": [
+            55103,
+            243,
+            52335,
+            30307,
+            30307,
+            72411,
+            27107,
+            52375,
+            28620,
+            30307,
+            39508,
+            243,
+            54776,
+            55800,
+            243,
+            52349,
+            30780,
+            38395,
+            72372,
+            35107,
+            72381,
+            38395,
+            2
+          ],
+          "generated_content": "۲ عدد سرخنده ۱۳ جوی‌تاری",
+          "ocr_prediction": "۲ عدد سرخنده ۱۳ جوی‌تاری",
+          "tokens": 23,
+          "capped": false,
+          "ended_with_eos": true,
+          "signal": {
+            "flagged": false,
+            "dominant_token4gram_count": 1,
+            "dominant_token4gram_fraction": 0.18181818181818182,
+            "longest_nonwhite_character_run": 2
+          }
+        }
+      ],
+      "unresolved_repetition": false,
+      "total_generated_tokens": 23,
+      "optimizer_updates": 0
+    },
+    {
+      "region": {
+        "bbox": [
+          0,
+          167,
+          1365,
+          337
+        ],
+        "pixels": 232050,
+        "index": 1
+      },
+      "selected": {
+        "reason": "primary",
+        "rendered_pixels": [
+          1365,
+          170
+        ],
+        "generated_token_ids": [
+          16119,
+          52335,
+          30307,
+          30307,
+          243,
+          52404,
+          27107,
+          52339,
+          72291,
+          16119,
+          40471,
+          30780,
+          39508,
+          72292,
+          27688,
+          72381,
+          52344,
+          72311,
+          30780,
+          38395,
+          28620,
+          72372,
+          33963,
+          23116,
+          39508,
+          72337,
+          52358,
+          38395,
+          2
+        ],
+        "generated_content": "اعدد صرف ماسوه امارک توین‌الله بازی",
+        "ocr_prediction": "اعدد صرف ماسوه امارک توین‌الله بازی",
+        "tokens": 29,
+        "capped": false,
+        "ended_with_eos": true,
+        "signal": {
+          "flagged": false,
+          "dominant_token4gram_count": 1,
+          "dominant_token4gram_fraction": 0.14285714285714285,
+          "longest_nonwhite_character_run": 2
+        }
+      },
+      "selected_attempt": 0,
+      "attempts": [
+        {
+          "reason": "primary",
+          "rendered_pixels": [
+            1365,
+            170
+          ],
+          "generated_token_ids": [
+            16119,
+            52335,
+            30307,
+            30307,
+            243,
+            52404,
+            27107,
+            52339,
+            72291,
+            16119,
+            40471,
+            30780,
+            39508,
+            72292,
+            27688,
+            72381,
+            52344,
+            72311,
+            30780,
+            38395,
+            28620,
+            72372,
+            33963,
+            23116,
+            39508,
+            72337,
+            52358,
+            38395,
+            2
+          ],
+          "generated_content": "اعدد صرف ماسوه امارک توین‌الله بازی",
+          "ocr_prediction": "اعدد صرف ماسوه امارک توین‌الله بازی",
+          "tokens": 29,
+          "capped": false,
+          "ended_with_eos": true,
+          "signal": {
+            "flagged": false,
+            "dominant_token4gram_count": 1,
+            "dominant_token4gram_fraction": 0.14285714285714285,
+            "longest_nonwhite_character_run": 2
+          }
+        }
+      ],
+      "unresolved_repetition": false,
+      "total_generated_tokens": 29,
+      "optimizer_updates": 0
+    },
+    {
+      "region": {
+        "bbox": [
+          0,
+          337,
+          1365,
+          488
+        ],
+        "pixels": 206115,
+        "index": 2
+      },
+      "selected": {
+        "reason": "primary",
+        "rendered_pixels": [
+          1365,
+          151
+        ],
+        "generated_token_ids": [
+          55965,
+          243,
+          38395,
+          30307,
+          30307,
+          243,
+          52624,
+          52506,
+          16119,
+          52358,
+          72385,
+          243,
+          52404,
+          30780,
+          27107,
+          35107,
+          2
+        ],
+        "generated_content": "۵ یدد آغازان صورت",
+        "ocr_prediction": "۵ یدد آغازان صورت",
+        "tokens": 17,
+        "capped": false,
+        "ended_with_eos": true,
+        "signal": {
+          "flagged": false,
+          "dominant_token4gram_count": 1,
+          "dominant_token4gram_fraction": 0.25,
+          "longest_nonwhite_character_run": 2
+        }
+      },
+      "selected_attempt": 0,
+      "attempts": [
+        {
+          "reason": "primary",
+          "rendered_pixels": [
+            1365,
+            151
+          ],
+          "generated_token_ids": [
+            55965,
+            243,
+            38395,
+            30307,
+            30307,
+            243,
+            52624,
+            52506,
+            16119,
+            52358,
+            72385,
+            243,
+            52404,
+            30780,
+            27107,
+            35107,
+            2
+          ],
+          "generated_content": "۵ یدد آغازان صورت",
+          "ocr_prediction": "۵ یدد آغازان صورت",
+          "tokens": 17,
+          "capped": false,
+          "ended_with_eos": true,
+          "signal": {
+            "flagged": false,
+            "dominant_token4gram_count": 1,
+            "dominant_token4gram_fraction": 0.25,
+            "longest_nonwhite_character_run": 2
+          }
+        }
+      ],
+      "unresolved_repetition": false,
+      "total_generated_tokens": 17,
+      "optimizer_updates": 0
+    },
+    {
+      "region": {
+        "bbox": [
+          0,
+          488,
+          1365,
+          864
+        ],
+        "pixels": 513240,
+        "index": 3
+      },
+      "selected": {
+        "reason": "primary",
+        "rendered_pixels": [
+          1365,
+          376
+        ],
+        "generated_token_ids": [
+          52335,
+          30307,
+          30307,
+          243,
+          52341,
+          27107,
+          52337,
+          243,
+          55800,
+          72331,
+          243,
+          52344,
+          16119,
+          52358,
+          38395,
+          243,
+          52375,
+          28620,
+          39508,
+          72372,
+          16119,
+          38395,
+          221,
+          52335,
+          30307,
+          30307,
+          72291,
+          35107,
+          52506,
+          30780,
+          23116,
+          243,
+          52443,
+          16119,
+          52358,
+          38395,
+          2
+        ],
+        "generated_content": "عدد شرق ۳ به کازی خنه‌ای\nعدد متغول گازی",
+        "ocr_prediction": "عدد شرق ۳ به کازی خنه‌ای\nعدد متغول گازی",
+        "tokens": 37,
+        "capped": false,
+        "ended_with_eos": true,
+        "signal": {
+          "flagged": false,
+          "dominant_token4gram_count": 1,
+          "dominant_token4gram_fraction": 0.1111111111111111,
+          "longest_nonwhite_character_run": 2
+        }
+      },
+      "selected_attempt": 0,
+      "attempts": [
+        {
+          "reason": "primary",
+          "rendered_pixels": [
+            1365,
+            376
+          ],
+          "generated_token_ids": [
+            52335,
+            30307,
+            30307,
+            243,
+            52341,
+            27107,
+            52337,
+            243,
+            55800,
+            72331,
+            243,
+            52344,
+            16119,
+            52358,
+            38395,
+            243,
+            52375,
+            28620,
+            39508,
+            72372,
+            16119,
+            38395,
+            221,
+            52335,
+            30307,
+            30307,
+            72291,
+            35107,
+            52506,
+            30780,
+            23116,
+            243,
+            52443,
+            16119,
+            52358,
+            38395,
+            2
+          ],
+          "generated_content": "عدد شرق ۳ به کازی خنه‌ای\nعدد متغول گازی",
+          "ocr_prediction": "عدد شرق ۳ به کازی خنه‌ای\nعدد متغول گازی",
+          "tokens": 37,
+          "capped": false,
+          "ended_with_eos": true,
+          "signal": {
+            "flagged": false,
+            "dominant_token4gram_count": 1,
+            "dominant_token4gram_fraction": 0.1111111111111111,
+            "longest_nonwhite_character_run": 2
+          }
+        }
+      ],
+      "unresolved_repetition": false,
+      "total_generated_tokens": 37,
+      "optimizer_updates": 0
+    },
+    {
+      "region": {
+        "bbox": [
+          0,
+          864,
+          1365,
+          1065
+        ],
+        "pixels": 274365,
+        "index": 4
+      },
+      "selected": {
+        "reason": "primary",
+        "rendered_pixels": [
+          1365,
+          201
+        ],
+        "generated_token_ids": [
+          54776,
+          55965,
+          72366,
+          52375,
+          40471,
+          38395,
+          27688,
+          243,
+          52349,
+          30780,
+          52341,
+          72411,
+          33963,
+          72372,
+          55103,
+          54678,
+          54776,
+          56016,
+          72411,
+          33963,
+          38395,
+          52358,
+          221,
+          56545,
+          55965,
+          2
+        ],
+        "generated_content": "۱۵ نخسیم جوش سال‌۲۰۱۴ سالیز\n۶۵",
+        "ocr_prediction": "۱۵ نخسیم جوش سال‌۲۰۱۴ سالیز\n۶۵",
+        "tokens": 26,
+        "capped": false,
+        "ended_with_eos": true,
+        "signal": {
+          "flagged": false,
+          "dominant_token4gram_count": 1,
+          "dominant_token4gram_fraction": 0.16,
+          "longest_nonwhite_character_run": 1
+        }
+      },
+      "selected_attempt": 0,
+      "attempts": [
+        {
+          "reason": "primary",
+          "rendered_pixels": [
+            1365,
+            201
+          ],
+          "generated_token_ids": [
+            54776,
+            55965,
+            72366,
+            52375,
+            40471,
+            38395,
+            27688,
+            243,
+            52349,
+            30780,
+            52341,
+            72411,
+            33963,
+            72372,
+            55103,
+            54678,
+            54776,
+            56016,
+            72411,
+            33963,
+            38395,
+            52358,
+            221,
+            56545,
+            55965,
+            2
+          ],
+          "generated_content": "۱۵ نخسیم جوش سال‌۲۰۱۴ سالیز\n۶۵",
+          "ocr_prediction": "۱۵ نخسیم جوش سال‌۲۰۱۴ سالیز\n۶۵",
+          "tokens": 26,
+          "capped": false,
+          "ended_with_eos": true,
+          "signal": {
+            "flagged": false,
+            "dominant_token4gram_count": 1,
+            "dominant_token4gram_fraction": 0.16,
+            "longest_nonwhite_character_run": 1
+          }
+        }
+      ],
+      "unresolved_repetition": false,
+      "total_generated_tokens": 26,
+      "optimizer_updates": 0
+    }
+  ],
+  "layout_plan": {
+    "original_size": [
+      1365,
+      1065
+    ],
+    "regions": [
+      {
+        "bbox": [
+          0,
+          0,
+          1365,
+          167
+        ],
+        "pixels": 227955,
+        "index": 0
+      },
+      {
+        "bbox": [
+          0,
+          167,
+          1365,
+          337
+        ],
+        "pixels": 232050,
+        "index": 1
+      },
+      {
+        "bbox": [
+          0,
+          337,
+          1365,
+          488
+        ],
+        "pixels": 206115,
+        "index": 2
+      },
+      {
+        "bbox": [
+          0,
+          488,
+          1365,
+          864
+        ],
+        "pixels": 513240,
+        "index": 3
+      },
+      {
+        "bbox": [
+          0,
+          864,
+          1365,
+          1065
+        ],
+        "pixels": 274365,
+        "index": 4
+      }
+    ],
+    "all_pixels_covered_exactly_once": true,
+    "resized_or_discarded_pixels": false,
+    "selection_uses_text_or_model_outputs": false,
+    "reading_order": "dominant column top-to-bottom, then auxiliary sidebar; otherwise right-to-left columns"
+  },
+  "table_trace": {
+    "layout": {
+      "bboxes": [
+        {
+          "polygon": [
+            [
+              69.37165069580078,
+              4.3470540046691895
+            ],
+            [
+              1275.137939453125,
+              4.3470540046691895
+            ],
+            [
+              1275.137939453125,
+              332.58599853515625
+            ],
+            [
+              69.37165069580078,
+              332.58599853515625
+            ]
+          ],
+          "confidence": 0.4251273572444916,
+          "label": "Text",
+          "raw_label": "Text",
+          "position": 0,
+          "count": 0,
+          "bbox": [
+            69.37165069580078,
+            4.3470540046691895,
+            1275.137939453125,
+            332.58599853515625
+          ]
+        },
+        {
+          "polygon": [
+            [
+              350.6744689941406,
+              881.893798828125
+            ],
+            [
+              1329.9788818359375,
+              881.893798828125
+            ],
+            [
+              1329.9788818359375,
+              1032.5458984375
+            ],
+            [
+              350.6744689941406,
+              1032.5458984375
+            ]
+          ],
+          "confidence": 0.6287683248519897,
+          "label": "Text",
+          "raw_label": "Text",
+          "position": 1,
+          "count": 0,
+          "bbox": [
+            350.6744689941406,
+            881.893798828125,
+            1329.9788818359375,
+            1032.5458984375
+          ]
+        }
+      ],
+      "image_bbox": [
+        0.0,
+        0.0,
+        1365.0,
+        1065.0
+      ],
+      "raw": null,
+      "error": false
+    },
+    "table_regions": 0,
+    "selection_uses_gold": false,
+    "reason": "Pinned image-only layout model found no table"
+  },
+  "table_applied": false,
+  "source_step": 18404,
+  "model": "Bina0.4Koochik",
+  "runtime": "cpu",
+  "dtype": "torch.float32",
+  "parameters": 630800496,
+  "image_sha256": "16127cb3baabf329eedc07fe6eecaaae5ca41ec2fad848c5a36872d19b76aa27",
+  "policy": "table-v3",
+  "task": "ocr",
+  "load_seconds": 1.3520403509999994,
+  "inference_seconds": 51.878202278,
+  "capped_regions": 0,
+  "flagged_regions": 0,
+  "natural_EOS_regions": 5,
+  "repetition_guard_enabled": false,
+  "no_repeat_constraint": false,
+  "main_training_changes": false
+}
