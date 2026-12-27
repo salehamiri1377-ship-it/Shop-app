@@ -204,6 +204,10 @@ class _ScanState extends State<Scan> {
   }
 
   Future<void> create() async {
+    if (photo != null) {
+      final label = [for (final r in rows) '${r['qty']} ${r['unit']} ${r['name']}'].join('\n');
+      await saveSample(context, photo!, label);
+    }
     for (final r in rows) {
       if (r['manual'] != true) await learn('${r['raw']}', '${r['name']}');
     }
