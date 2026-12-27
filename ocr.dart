@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:flutter_tesseract_ocr/flutter_tesseract_ocr.dart';
 import 'invoice.dart';
 import 'main.dart';
+import 'samples.dart';
 import 'ui.dart';
 
 double similar(String a, String b) {
@@ -116,6 +117,7 @@ class Scan extends StatefulWidget {
 class _ScanState extends State<Scan> {
   final text = TextEditingController();
   final quick = TextEditingController();
+  final truth = TextEditingController();
   final results = GlobalKey();
   List<Map<String, dynamic>> rows = [];
   List<Map<String, Object?>> suggestions = [];
@@ -252,6 +254,7 @@ class _ScanState extends State<Scan> {
     final ready = rows.isNotEmpty && rows.every((r) => r['ok'] == true);
     return Scaffold(
       appBar: AppBar(title: const Text('عکس به پیش‌فاکتور'), actions: [
+        IconButton(tooltip: 'ارسال نمونه‌ها به بله', icon: const Icon(Icons.school_outlined), onPressed: () => sendSamples(context)),
         IconButton(
             tooltip: 'آرشیو عکس‌ها',
             icon: const Icon(Icons.photo_library_outlined),
@@ -279,6 +282,18 @@ class _ScanState extends State<Scan> {
               onPressed: busy ? null : readTyped,
               icon: const Icon(Icons.text_snippet_outlined),
               label: const Text('خواندن متن تایپی (آزمایشی)')),
+        if (photo != null)
+          ExpansionTile(title: const Text('ذخیره برای آموزش دست‌خط'), children: [
+            TextField(controller: truth, minLines: 3, maxLines: 10,
+                decoration: const InputDecoration(hintText: 'دقیقاً همان‌طور که روی برگه نوشته شده، هر سطر در یک خط')),
+            TextButton.icon(
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('ذخیره نمونه'),
+                onPressed: () async {
+                  await saveSample(context, photo!, truth.text);
+                  if (truth.text.trim().isNotEmpty) truth.clear();
+                }),
+          ]),
         const SizedBox(height: 8),
         TextField(controller: quick, decoration: const InputDecoration(labelText: 'ثبت سریع', hintText: '۱۰ تا زانو ۲'), onChanged: suggest),
         for (final pr in suggestions)
