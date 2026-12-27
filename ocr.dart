@@ -184,6 +184,10 @@ class _ScanState extends State<Scan> {
     try {
       final read = await FlutterTesseractOcr.extractText(photo!.path, language: 'fas', args: {'psm': '6'});
       final found = await match(read);
+      for (final r in found) {
+        r['ok'] = false;
+        if (r['state'] == 0) r['state'] = 1;
+      }
       if (!mounted) return;
       setState(() {
         text.text = read.trim();
