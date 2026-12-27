@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_tesseract_ocr/flutter_tesseract_ocr.dart';
 import 'invoice.dart';
 import 'main.dart';
 import 'ui.dart';
@@ -178,6 +179,24 @@ class _ScanState extends State<Scan> {
     }
   }
 
+  Future<void> readTyped() async {
+    setState(() => busy = true);
+    try {
+      final read = await FlutterTesseractOcr.extractText(photo!.path, language: 'fas', args: {'psm': '6'});
+      final found = await match(read);
+      if (!mounted) return;
+      setState(() {
+        text.text = read.trim();
+        rows.addAll(found);
+      });
+      say(context, found.isEmpty ? 'متنی خوانده نشد.' : '${found.length} ردیف خوانده شد؛ بررسی کنید.');
+    } catch (_) {
+      if (mounted) say(context, 'خواندن عکس انجام نشد.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> create() async {
     for (final r in rows) {
       if (r['manual'] != true) await learn('${r['raw']}', '${r['name']}');
@@ -251,6 +270,11 @@ class _ScanState extends State<Scan> {
           OutlinedButton.icon(onPressed: busy ? null : fromBale, icon: const Icon(Icons.chat), label: const Text('عکس مشتری از بله')),
         ]),
         if (photo != null) SizedBox(height: 260, child: InteractiveViewer(maxScale: 6, child: Image.file(photo!, key: UniqueKey()))),
+        if (photo != null)
+          FilledButton.icon(
+              onPressed: busy ? null : readTyped,
+              icon: const Icon(Icons.text_snippet_outlined),
+              label: const Text('خواندن متن تایپی (آزمایشی)')),
         const SizedBox(height: 8),
         TextField(controller: quick, decoration: const InputDecoration(labelText: 'ثبت سریع', hintText: '۱۰ تا زانو ۲'), onChanged: suggest),
         for (final pr in suggestions)

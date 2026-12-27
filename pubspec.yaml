@@ -1,6 +1,6 @@
 name: project
 publish_to: none
-version: 0.7.1+8
+version: 0.8.0+9
 environment:
   sdk: ">=3.3.0 <4.0.0"
 dependencies:
@@ -16,8 +16,12 @@ dependencies:
   shamsi_date: ^1.1.1
   local_auth: ^2.3.0
   printing: ^5.13.0
+  flutter_tesseract_ocr: ^0.4.26
 flutter:
   uses-material-design: true
+  assets:
+    - tessdata_config.json
+    - assets/tessdata/
   fonts:
     - family: Vazirmatn
       fonts:

@@ -18,6 +18,7 @@ jobs:
         run: |
           flutter create --platforms=android --org ir.shopassist --project-name project .
           cp *.dart lib/
+          mkdir -p assets/tessdata && cp tessdata/fas.traineddata assets/tessdata/
           sed -i 's/FlutterActivity/FlutterFragmentActivity/g' $(find android -name MainActivity.kt)
           sed -i 's|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application|' android/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
