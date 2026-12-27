@@ -434,7 +434,7 @@ class _EditorState extends State<Editor> {
           TextButton(
               onPressed: () => add(search.text, 0, true),
               child: const Text('افزودن ردیف دستی (کالای خارج از لیست)')),
-          for (final l in lines.cast<Map>())
+          for (final l in lines.cast<Map>().toList().reversed)
             Enter(
                 1,
                 key: ValueKey(l['key']),

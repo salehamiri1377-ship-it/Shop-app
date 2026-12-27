@@ -270,7 +270,7 @@ class _ScanState extends State<Scan> {
               }),
         ]),
         SizedBox(key: results),
-        for (final r in rows) row(r),
+        for (final r in rows.reversed) row(r),
       ])),
     );
   }
